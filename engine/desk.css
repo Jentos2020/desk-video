@@ -1,0 +1,97 @@
+/* Shared look of the desk: background, dock, window frame, cards, notes, plaques, marker, cursor.
+   A scene keeps its own layout and content in scene.css. World units are px of a 1920x1080 frame.
+   The look is "paper studio": a warm paper desk with a dot grid (grid.js), white windows and cards with soft shadows,
+   ink text, one cobalt accent for what the voice points at, a yellow highlighter. */
+:root {
+  --bg: #EFE7DA; --fg: #1B2130; --muted: #6F6A62; --line: rgba(27,33,48,.11);
+  --accent: #2A55E5; --on-accent: #FFFFFF; --hi: #FFD23F;
+  --bad: #DD3B30; --warm: #EE8A1F; --cool: #0F9A8A; --good: #178A57;
+  --win: #FFFFFF; --bar: #F1ECE4; --panel: #F5F1EA; --panel2: #E9E3D8;
+  --sans: 'Manrope', system-ui, sans-serif; --mono: 'DM Mono', ui-monospace, monospace; --cond: 'Bricolage Grotesque', 'Manrope', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #000; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); font-family: var(--sans); color: var(--fg); }
+#stage { position: absolute; left: -80px; top: -80px; width: 2080px; height: 1240px; }
+#world { position: absolute; left: 80px; top: 80px; width: 1920px; height: 1080px; transform-origin: 0 0; }
+/* the desk has no edges (grid.js draws the background in screen space); #wall is empty and only bounds the camera check */
+#wall { position: absolute; left: -1400px; top: -900px; width: 4720px; height: 2880px; }
+
+/* dock: app icons drawn in CSS (no third-party icons). data-name is the label over the icon on a click */
+#dock { position: absolute; left: 790px; top: 978px; width: 340px; height: 88px; padding: 12px; display: flex; gap: 14px; border-radius: 26px;
+  background: rgba(255,255,255,.62); border: 1px solid rgba(27,33,48,.10); box-shadow: 0 16px 36px rgba(70,52,24,.16), inset 0 1px 0 rgba(255,255,255,.9); z-index: 60; }
+.ico { position: relative; width: 64px; height: 64px; flex: none; border-radius: 15px; transform: scale(var(--hov, 1)); transform-origin: 50% 100%;
+  display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 10px rgba(70,52,24,.20); }
+.ico::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--fg); opacity: var(--run, 0); }
+.ico svg { width: 38px; height: 38px; display: block; }
+.ico.web { background: linear-gradient(160deg, #4F7BFF, #2342C9); }
+.ico.notes { background: linear-gradient(160deg, #FFE07A, #F2B526); }
+.ico.term { background: linear-gradient(160deg, #3B4356, #1B2130); }
+.ico.files { background: linear-gradient(160deg, #44D1C0, #0F8F80); }
+.ico.chart { background: linear-gradient(160deg, #5FD99A, #178A57); }
+.ico.shop { background: linear-gradient(160deg, #FFAE5E, #E56B17); }
+/* the app name over the icon under the cursor */
+#tip { position: absolute; bottom: 104px; left: 0; transform: translateX(-50%); padding: 6px 13px; border-radius: 9px; background: var(--fg); border: 1px solid rgba(27,33,48,.2);
+  font: 700 16px var(--sans); color: #FFFFFF; white-space: nowrap; visibility: hidden; opacity: 0; }
+
+/* window frame: Desk.win() grows it out of a dock icon. White by default; .dark for a terminal or a player */
+.win { position: absolute; border-radius: 16px; background: var(--win); border: 1px solid rgba(27,33,48,.10);
+  box-shadow: 0 34px 70px rgba(70,52,24,.20), 0 3px 8px rgba(70,52,24,.08); overflow: hidden; transform-origin: 50% 50%; visibility: hidden; }
+.bar { height: 46px; background: var(--bar); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 18px; gap: 9px; position: relative; }
+.bar b { width: 13px; height: 13px; border-radius: 50%; display: block; background: #D9D2C6; }
+.bar b:nth-child(1) { background: #F0695E; }
+.bar span { position: absolute; left: 0; right: 0; text-align: center; font: 500 15px var(--mono); color: var(--muted); letter-spacing: .02em; }
+.win .body { position: absolute; left: 0; top: 46px; right: 0; bottom: 0; padding: 34px 40px; }
+/* .light is the default look now (kept so older scenes still work); .dark is an ink window */
+.win.light { background: var(--win); color: var(--fg); }
+.win.dark { background: #1B2130; color: #F4F0E8; border-color: rgba(0,0,0,.2); }
+.win.dark .bar { background: #252C3D; border-bottom-color: rgba(255,255,255,.08); }
+.win.dark .bar span { color: #A9A397; }
+
+/* marker: Desk.mark() runs a yellow highlighter from left to right */
+.mk { background: linear-gradient(var(--mkc, rgba(255,210,63,.62)), var(--mkc, rgba(255,210,63,.62))) no-repeat left 62% / calc(var(--m, 0) * 100%) 78%; border-radius: 4px; padding: 0 5px; margin: 0 -5px; }
+
+/* card: Desk.pop() springs it in; --dx, --dy slide it, --k scales it, --br dims it, --sel draws the accent frame of a picked card */
+.card { position: absolute; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(27,33,48,.08);
+  box-shadow: 0 26px 44px rgba(70,52,24,.18), 0 2px 6px rgba(70,52,24,.08), 0 0 0 calc(var(--sel, 0) * 5px) var(--accent);
+  transform: translate(var(--dx, 0px), calc(var(--dy, 0px) + var(--fl, 0px))) rotate(var(--rot, 0deg)) scale(calc(var(--pop, 1) * var(--k, 1))); transform-origin: 50% 50%;
+  overflow: hidden; visibility: hidden; --f0: brightness(var(--br, 1)); filter: var(--f0); }
+
+/* plaque: a short label that pops on the desk */
+.plq { position: absolute; display: flex; align-items: center; gap: 14px; height: 66px; padding: 0 26px 0 20px; border-radius: 18px; background: #FFFFFF; border: 1px solid rgba(27,33,48,.10);
+  box-shadow: 0 16px 28px rgba(70,52,24,.16); font: 800 27px var(--sans); transform: translate(var(--dx, 0px), calc(var(--dy, 0px) + var(--fl, 0px))) rotate(var(--rot, 0deg)) scale(calc(var(--pop, 1) * var(--k, 1))); visibility: hidden; white-space: nowrap; z-index: 30; }
+.plq b { font: 500 20px var(--mono); color: var(--on-accent); background: var(--accent); width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; }
+.plq.big { height: 80px; padding: 0 30px 0 22px; border-radius: 20px; font-size: 36px; gap: 16px;
+  box-shadow: 0 16px 28px rgba(70,52,24,.16), 0 0 0 calc(3px + 2px * sin(var(--t, 0) * 1.7rad)) rgba(42,85,229,.16); }
+.plq.big b { width: 42px; height: 42px; font-size: 24px; border-radius: 12px; }
+/* badge: a result that pops, red by default, .ok for green */
+.badge { position: absolute; font: 500 23px var(--mono); color: var(--bad); background: #FFF1EE; border: 1.5px solid rgba(221,59,48,.55); padding: 7px 16px; border-radius: 11px;
+  box-shadow: 0 8px 16px rgba(70,52,24,.10); transform: translateY(var(--fl, 0px)) rotate(var(--rot, 0deg)) scale(var(--pop, 1)); visibility: hidden; white-space: nowrap; }
+.badge.ok { color: var(--good); background: #EAF7EF; border-color: rgba(23,138,87,.55); }
+.badge.big { font-size: 30px; padding: 9px 22px; border-radius: 14px; }
+.caret { display: inline-block; width: 3px; height: 32px; background: var(--accent); opacity: var(--blink, 0); vertical-align: middle; }
+
+/* note: a white sheet with a small label and big lines; a soft warm light passes over it every six seconds */
+.note { position: absolute; padding: 28px 36px 32px; border-radius: 22px; background-color: #FFFFFF; border: 1px solid rgba(27,33,48,.09);
+  box-shadow: 0 24px 40px rgba(70,52,24,.17); transform: translate(var(--dx, 0px), calc(var(--dy, 0px) + var(--fl, 0px))) rotate(var(--rot, 0deg)) scale(calc(var(--pop, 1) * var(--k, 1))); transform-origin: 50% 50%; visibility: hidden; z-index: 30;
+  background-image: linear-gradient(105deg, transparent 0 38%, rgba(255,210,63,.10) 50%, transparent 62% 100%); background-size: 520px 100%; background-repeat: no-repeat;
+  background-position: calc(-560px + mod(var(--t, 0) * 430px, 2600px)) 0; }
+.note .lab { display: block; font: 500 16px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .14em; }
+/* a row of a list: Desk.line() fades it in by --o and slides it by --tx */
+.li { display: flex; align-items: center; gap: 20px; margin-top: 22px; font: 700 36px/1.2 var(--sans); white-space: nowrap; opacity: var(--o, 0); transform: translateX(var(--tx, 0px)); }
+.li em { font-style: normal; color: var(--accent); }
+/* a big number: condensed cobalt digits with a soft shadow that breathes */
+.num { font: 800 120px/1 var(--cond); font-stretch: 75%; color: var(--accent); letter-spacing: -.01em; white-space: nowrap;
+  text-shadow: 0 calc(8px + 3px * sin(var(--t, 0) * 1.5rad)) calc(22px + 8px * sin(var(--t, 0) * 1.5rad)) rgba(42,85,229,.22); }
+
+/* cursor and the rings of a click */
+#cursor { position: absolute; left: 0; top: 0; width: 30px; height: 46px; z-index: 90; transform-origin: 3px 3px; }
+#waves { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 89; }
+.wave { position: absolute; left: 0; top: 0; border-radius: 50%; border: 2.5px solid rgba(27,33,48,.85); box-shadow: 0 0 0 1.5px rgba(255,255,255,.7), inset 0 0 0 1.5px rgba(255,255,255,.6); display: none; }
+
+/* a word of a line that arrives word by word (Desk.words) */
+.w { display: inline-block; }
+
+/* what the engine has hidden stays hidden with everything inside it, even a <video> the renderer marks visible while its
+   clip runs (data-off: hidden by a track; data-mb: the original while its motion blur copies are drawn) */
+[data-off] *, [data-mb] * { visibility: hidden !important; }

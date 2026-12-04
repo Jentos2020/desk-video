@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- Example scene: a 30-second promo of Foldwell, a made-up laundry pickup service (script.txt).
+     Three files, three jobs: index.html holds only what stands on the desk, scene.css says where it stands and how it
+     looks, scene.js says when things happen (every event sits on a spoken word). -->
+<html lang="en">
+  <head>
+    <!-- no sound in the page: the sound is mixed afterwards. An AudioContext can hang the render browser on some Macs -->
+    <script>try { window.AudioContext = undefined; window.webkitAudioContext = undefined; } catch (e) {}</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="stylesheet" href="engine/fonts.css" />
+    <link rel="stylesheet" href="engine/desk.css" />
+    <link rel="stylesheet" href="scene.css" />
+    <script src="data.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-fps="60" data-width="1920" data-height="1080">
+      <svg width="0" height="0" style="position:absolute"><filter id="mblur" x="-4%" y="-4%" width="108%" height="108%"><feGaussianBlur stdDeviation="0 0" /></filter></svg>
+      <div id="stage">
+        <div id="world">
+          <div id="wall"></div>
+
+          <!-- the app: logo, title, three taps -->
+          <div class="win" id="wApp">
+            <div class="bar"><b></b><b></b><b></b><span>foldwell · book a pickup</span></div>
+            <div class="body">
+              <div id="logo"><i></i>Foldwell</div>
+              <div id="tagline">laundry pickup, straight from your phone</div>
+              <div id="taps">
+                <div class="tap" id="tap1"><u>1</u>Bag<em>Full bag</em></div>
+                <div class="tap" id="tap2"><u>2</u>Time<em>Today, 4 pm</em></div>
+                <div class="tap" id="tap3"><u>3</u>Confirm<em>Booked</em></div>
+              </div>
+            </div>
+          </div>
+          <div class="plq big" id="pTaps"><b>3</b>taps</div>
+
+          <!-- the driver -->
+          <div class="win" id="wDriver">
+            <div class="bar"><b></b><b></b><b></b><span>driver · on the way</span></div>
+            <div class="body">
+              <div class="lab2">at your door in</div>
+              <div class="num" id="eta"><span id="nEta">40</span><small> min</small></div>
+              <div id="road"><i id="van"></i></div>
+            </div>
+          </div>
+
+          <!-- back by six -->
+          <div class="note" id="nBack">
+            <span class="lab">your order</span>
+            <div class="li" id="l1"><span class="box"></span>Back by <em>6:00 pm</em></div>
+            <div class="li" id="l2"><span class="box"></span>Washed</div>
+            <div class="li" id="l3"><span class="box"></span>Folded</div>
+          </div>
+
+          <!-- the price -->
+          <div class="card" id="cPrice">
+            <div class="lab2">one full bag</div>
+            <div class="num">$<span id="nPrice">18</span></div>
+          </div>
+
+          <!-- what you skip, and the result -->
+          <div id="nos">
+            <div class="badge big" id="no1">no machines</div>
+            <div class="badge big" id="no2">no quarters</div>
+            <div class="badge big" id="no3">no lost socks</div>
+          </div>
+          <div class="card" id="cEnd">
+            <div class="lab2">last month</div>
+            <div class="num" id="n400">400</div>
+            <div id="endLine">neighbors got their whole <em>Sunday</em> back</div>
+          </div>
+
+          <div id="dock">
+            <div class="ico web" data-name="Browser" id="iWeb"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></svg></div>
+            <div class="ico notes" data-name="Notes" id="iNotes"><svg viewBox="0 0 24 24" fill="none" stroke="#5A3B00" stroke-width="2"><path d="M6 7h12M6 12h12M6 17h8" /></svg></div>
+            <div class="ico shop" data-name="Foldwell" id="iApp"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M5 8l3-3h8l3 3v11H5z" /><circle cx="12" cy="13" r="3" /></svg></div>
+            <div class="ico chart" data-name="Maps" id="iMaps"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s-6-6-6-11a6 6 0 1 1 12 0c0 5-6 11-6 11z" /><circle cx="12" cy="10" r="2" /></svg></div>
+            <div id="tip"></div>
+          </div>
+          <div id="waves"></div>
+          <svg id="cursor" viewBox="0 0 30 46"><path d="M3 3v32.500l8.300-7.400 5.600 13.100 5.200-2.200-5.600-13h11.300z" fill="#101216" stroke="#fff" stroke-width="2.600" stroke-linejoin="round" /></svg>
+        </div>
+      </div>
+    </div>
+    <script src="engine/desk.js"></script>
+    <script src="engine/grid.js"></script>
+    <script src="scene.js"></script>
+  </body>
+</html>

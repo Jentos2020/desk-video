@@ -1,0 +1,42 @@
+/* Example scene: where things stand and how they look. The frame is 1920x1080, the dock sits at y 978.
+   Rules of this file are written from ids (#wApp .tap), so they never catch a class of the engine (.note, .card, .plq). */
+
+/* the app window, left half */
+#wApp { left: 110px; top: 96px; width: 880px; height: 800px; }
+#logo { display: flex; align-items: center; gap: 18px; font: 800 64px var(--sans); letter-spacing: -.02em; }
+#logo i { width: 62px; height: 62px; border-radius: 16px; background: linear-gradient(160deg, #FFAE5E, #E56B17); display: block; }
+#tagline { margin-top: 12px; font: 500 26px var(--sans); color: var(--muted); }
+#taps { margin-top: 56px; display: flex; flex-direction: column; gap: 22px; }
+#wApp .tap { position: relative; display: flex; align-items: center; gap: 22px; height: 118px; padding: 0 30px; border-radius: 18px; background: var(--panel);
+  border: 2px solid var(--line); font: 700 38px var(--sans); box-shadow: 0 0 0 calc(var(--sel, 0) * 4px) var(--accent); }
+#wApp .tap u { text-decoration: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 14px; background: var(--panel2); font: 500 26px var(--mono); }
+#wApp .tap em { margin-left: auto; font: 600 28px var(--mono); font-style: normal; color: var(--accent); opacity: var(--sel, 0); }
+#pTaps { left: 760px; top: 150px; }
+
+/* the driver window, top right */
+#wDriver { left: 1060px; top: 96px; width: 760px; height: 440px; }
+#wDriver .lab2, #cPrice .lab2, #cEnd .lab2 { font: 500 22px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .14em; }
+#eta { margin-top: 6px; font-size: 150px; }
+#eta small { font-size: 70px; color: var(--fg); }
+#road { position: relative; margin-top: 26px; height: 10px; border-radius: 5px; background: var(--panel2); }
+#van { position: absolute; top: -13px; left: calc(var(--p, 0) * 640px); width: 36px; height: 36px; border-radius: 50%; background: var(--accent); box-shadow: 0 6px 16px rgba(42,85,229,.45); }
+
+/* back by six, bottom right */
+#nBack { left: 1060px; top: 580px; width: 760px; height: 320px; }
+#nBack .li .box { position: relative; flex: none; width: 36px; height: 36px; border-radius: 10px; border: 3px solid var(--accent); background: rgba(42,85,229, var(--ck, 0)); }
+#nBack .li .box::after { content: ""; position: absolute; left: 9px; top: 2px; width: 9px; height: 18px; border: solid #FFFFFF; border-width: 0 4px 4px 0; transform: rotate(45deg); opacity: var(--ck, 0); }
+
+/* the price, in the middle of the desk over everything */
+#cPrice { left: 660px; top: 300px; width: 600px; height: 400px; padding: 50px 60px; z-index: 40; text-align: center; border: 2px solid rgba(42,85,229,.45); }
+#cPrice .num { font-size: 230px; margin-top: 10px; }
+
+/* the three things you skip, a row in the upper half */
+#nos { position: absolute; left: 0; top: 200px; width: 1920px; display: flex; justify-content: center; gap: 28px; z-index: 45; }
+#nos .badge { position: relative; }
+
+/* the result: the last frame lands on it */
+#cEnd { left: 460px; top: 340px; width: 1000px; height: 420px; padding: 46px 60px; z-index: 50; text-align: center; border: 2px solid rgba(42,85,229,.45); }
+#n400 { font-size: 210px; margin-top: 6px; }
+#endLine { margin-top: 8px; font: 800 46px var(--sans); letter-spacing: -.01em; white-space: nowrap; }
+#endLine em { font-style: normal; color: var(--accent); }
+#n400 { display: inline-block; transform: scale(var(--k, 1)); }
